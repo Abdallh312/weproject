@@ -30,6 +30,7 @@
             <a href="chefs.php" class="text-white text-decoration-none">Chefs &amp; Photos</a>
             <a href="reserve.php" class="text-white text-decoration-none">Reserve Seat</a>
             <a href="admin.php" class="text-white text-decoration-none">Admin</a>
+            <a href="presentation/slides.html" class="text-white text-decoration-none">Presentation</a>
           </div>
         </div>
 

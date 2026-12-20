@@ -34,7 +34,8 @@ weproject/
 ├── database/
 │   └── schema.sql          # Creates supper_club_db + reservations table + 5 sample records
 └── presentation/
-    ├── PopUp_Supper_Club_Presentation.pptx  # Full PowerPoint deck for university presentation
+    ├── slides.html                          # Interactive browser slide deck (11 slides, speaker notes)
+    ├── PopUp_Supper_Club_Presentation.pptx  # PowerPoint file for university presentation
     └── UNIVERSITY_SPEAKING_GUIDE.md         # Easy speaking script and Q&A cheat sheet
 ```
 
