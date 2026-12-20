@@ -1,0 +1,219 @@
+/* ============================================================================
+ * assets/css/style.css
+ * Strict Black & White Editorial Styling (NO gradients, NO colors, NO emojis)
+ * Demonstrates CSS Grid, Flexbox, and clean monochrome states alongside
+ * Bootstrap 5 and Tailwind CSS utility classes.
+ * ============================================================================ */
+
+:root {
+  --bw-black: #000000;
+  --bw-charcoal: #171717;
+  --bw-gray-dark: #404040;
+  --bw-gray-mid: #737373;
+  --bw-gray-light: #e5e5e5;
+  --bw-offwhite: #fafafa;
+  --bw-white: #ffffff;
+}
+
+body {
+  font-family: 'Inter', Arial, sans-serif;
+  background-color: var(--bw-white);
+  color: var(--bw-black);
+}
+
+.font-serif {
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+/* ----------------------------------------------------------------------------
+ * Interactive Navigation Highlighting (current page state)
+ * ---------------------------------------------------------------------------- */
+.bw-nav-link {
+  color: var(--bw-black);
+  border: 2px solid transparent;
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.bw-nav-link:hover {
+  color: var(--bw-black);
+  border-color: var(--bw-black);
+  background-color: var(--bw-offwhite);
+}
+
+.bw-nav-link.active {
+  background-color: var(--bw-black) !important;
+  color: var(--bw-white) !important;
+  border-color: var(--bw-black) !important;
+}
+
+/* ----------------------------------------------------------------------------
+ * CSS Grid for Themed Dinner Menu Cards (Core Project 1 Requirement)
+ * ---------------------------------------------------------------------------- */
+.menu-css-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.75rem;
+}
+
+@media (max-width: 992px) {
+  .menu-css-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .menu-css-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* CSS Grid for Photo Gallery */
+.gallery-css-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.5rem;
+}
+
+/* ----------------------------------------------------------------------------
+ * Flexbox Layouts for Chef Cards & Hero Highlights
+ * ---------------------------------------------------------------------------- */
+.bw-flex-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+/* ----------------------------------------------------------------------------
+ * Monochrome Buttons, Inputs & Cards (Flat Solid Colors — Zero Gradients)
+ * ---------------------------------------------------------------------------- */
+.btn-bw-solid {
+  background-color: var(--bw-black);
+  color: var(--bw-white);
+  border: 2px solid var(--bw-black);
+  border-radius: 0;
+  font-weight: 600;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+
+.btn-bw-solid:hover,
+.btn-bw-solid:focus {
+  background-color: var(--bw-white);
+  color: var(--bw-black);
+  border-color: var(--bw-black);
+}
+
+.btn-bw-outline {
+  background-color: var(--bw-white);
+  color: var(--bw-black);
+  border: 2px solid var(--bw-black);
+  border-radius: 0;
+  font-weight: 600;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.btn-bw-outline:hover,
+.btn-bw-outline.active {
+  background-color: var(--bw-black);
+  color: var(--bw-white);
+  border-color: var(--bw-black);
+}
+
+/* Sharp Editorial Card Shadow */
+.bw-shadow-box {
+  border: 2px solid var(--bw-black);
+  box-shadow: 6px 6px 0 var(--bw-black);
+}
+
+/* Monochrome Photo Frame (forces strict grayscale display) */
+.bw-photo {
+  filter: grayscale(100%) contrast(108%);
+  display: block;
+  width: 100%;
+  object-fit: cover;
+}
+
+/* Sharp Bootstrap Form Overrides (Black & White only) */
+.bw-input,
+.form-control.bw-input,
+.form-select.bw-input {
+  border: 2px solid var(--bw-black);
+  border-radius: 0;
+  background-color: var(--bw-white);
+  color: var(--bw-black);
+}
+
+.bw-input:focus,
+.form-control.bw-input:focus,
+.form-select.bw-input:focus {
+  border-color: var(--bw-black);
+  box-shadow: 3px 3px 0 var(--bw-black);
+  background-color: var(--bw-white);
+  color: var(--bw-black);
+}
+
+/* Status Badges (Strictly Black, White & Neutral Gray) */
+.badge-bw-confirmed {
+  background-color: var(--bw-black);
+  color: var(--bw-white);
+  border: 1px solid var(--bw-black);
+}
+
+.badge-bw-pending {
+  background-color: var(--bw-white);
+  color: var(--bw-black);
+  border: 1px solid var(--bw-black);
+}
+
+.badge-bw-cancelled {
+  background-color: var(--bw-gray-light);
+  color: var(--bw-gray-dark);
+  border: 1px solid var(--bw-gray-mid);
+  text-decoration: line-through;
+}
+
+/* Print optimization for confirmation ticket */
+@media print {
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+}
+
+/* Explicit Bootstrap 5 Table Header & Alert Monochrome Overrides */
+.table thead th {
+  background-color: var(--bw-black) !important;
+  color: var(--bw-white) !important;
+  border-color: var(--bw-gray-dark) !important;
+}
+
+.form-control:focus,
+.form-select:focus,
+.btn:focus {
+  box-shadow: 0 0 0 2px var(--bw-black);
+}
+
+/* Keep Bootstrap Validation States Strictly Black & White */
+.was-validated .form-control:valid,
+.was-validated .form-select:valid {
+  border-color: var(--bw-black);
+  background-image: none;
+}
+
+.was-validated .form-control:invalid,
+.was-validated .form-select:invalid {
+  border-color: var(--bw-black);
+  border-style: dashed;
+  background-image: none;
+}
+
+.was-validated .invalid-feedback {
+  color: var(--bw-black);
+  font-weight: 600;
+}
+
+
