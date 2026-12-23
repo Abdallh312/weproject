@@ -9,7 +9,7 @@ This guide makes it simple for you and your teammates to explain every part of t
 - **Member 1 (Introduction & Design — Slides 1–4)**: Introduces the Pop-Up Supper Club idea, Black & White design choice, and project structure.
 - **Member 2 (Front-End HTML/CSS/Bootstrap/Tailwind — Slides 5–6)**: Explains `header.php`, active page highlighting, CSS Grid menu layout, and Tailwind hover effects.
 - **Member 3 (JavaScript Interactivity — Slide 7)**: Demonstrates menu filtering, modals, photo gallery lightbox, and live price/seat calculation.
-- **Member 4 (PHP & MySQL Back-End — Slides 8–11)**: Explains `db.php`, `schema.sql`, `reserve.php` (`INSERT`), `admin.php` (`SELECT/UPDATE/DELETE`), and security (`prepare` + `htmlspecialchars`).
+- **Member 4 (PHP & MySQL Back-End — Slides 8–11)**: Explains `db.php`, `schema.sql`, `reserve.php` (`INSERT`), `admin.php` (`SELECT/UPDATE/DELETE`), and security (`mysqli_real_escape_string` + `htmlspecialchars`).
 
 ---
 
@@ -38,11 +38,11 @@ This guide makes it simple for you and your teammates to explain every part of t
 
 ### Slide 8–9: Simple PHP & MySQL Back-End
 > "We kept our back-end lightweight, clean, and secure. Our MySQL database `supper_club_db` has one clean table named `reservations` storing the guest's name, email, phone, chosen dinner theme, seats, dietary notes, and booking status (`Pending`, `Confirmed`, or `Cancelled`).
-> When a user submits `reserve.php`, PHP validates the fields on the server and inserts the booking into MySQL using a prepared statement."
+> When a user submits `reserve.php`, PHP validates the fields on the server, cleans the strings with `mysqli_real_escape_string()`, and inserts the booking into MySQL using `mysqli_query()`."
 
 ### Slide 10: Security & Admin View
 > "In `admin.php`, the organizer sees live seat totals and can **Confirm**, **Cancel**, or **Delete** any reservation using simple POST forms.
-> For security, we always use **MySQLi prepared statements** (`prepare` + `bind_param`) to block SQL injection, and our `e()` helper wraps `htmlspecialchars()` to prevent XSS attacks."
+> For security, we sanitize text with **`mysqli_real_escape_string()`**, cast IDs and seats to **`(int)`**, and wrap every printed value in **`htmlspecialchars()`** to prevent XSS attacks."
 
 ### Slide 11: Live Demo Order
 1. Open `index.php` -> Show hero, clean Black & White UI, and active Home link.
@@ -62,10 +62,10 @@ This guide makes it simple for you and your teammates to explain every part of t
 > "We used **CSS Grid** (`menu-css-grid` and `gallery-css-grid` in `assets/css/style.css`) for the multi-column menu cards and photo wall, and **Flexbox** (`d-flex` and `.bw-flex-row`) for aligning items inside cards, buttons, and header bars."
 
 **Q3: How do you protect the database against SQL Injection?**
-> "In `reserve.php` and `admin.php`, we never concatenate user input directly into SQL strings. We always use `$conn->prepare(...)` with `?` placeholders and `$stmt->bind_param(...)`."
+> "In `reserve.php`, we clean every text input with `mysqli_real_escape_string($conn, ...)` before building the `INSERT` query, and in `admin.php` we cast `$id` to `(int)` so only a valid positive integer can ever be used in `UPDATE` or `DELETE`."
 
 **Q4: How do you protect against XSS (Cross-Site Scripting)?**
-> "Every value retrieved from `$_POST` or MySQL is printed through our `e()` helper in `config/db.php`, which calls `htmlspecialchars($value, ENT_QUOTES, 'UTF-8')`."
+> "Every value retrieved from `$_POST` or MySQL is printed through `htmlspecialchars()`, which converts `<` and `>` into safe text so scripts cannot execute."
 
 **Q5: Why is `admin.php` so clean and easy to maintain?**
 > "Every action button (`Confirm`, `Cancel`, `Delete`) submits a small HTML `<form method='POST'>` containing only the booking ID and action name, so state changes never happen over unsafe GET links."

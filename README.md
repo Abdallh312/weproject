@@ -8,7 +8,7 @@ Designed in strict **Black & White** editorial monochrome with **zero gradients*
 ## Tech Stack
 
 - **Front-End**: Semantic HTML5, CSS3 (CSS Grid & Flexbox), Bootstrap 5.3, Tailwind CSS (utility classes for cards & hover states), Vanilla JavaScript, Bootstrap Icons
-- **Back-End**: Minimal PHP 8+ (direct form handling & prepared statements)
+- **Back-End**: Simple Procedural PHP 8+ (`mysqli_connect` & `mysqli_query`)
 - **Database**: MySQL (`supper_club_db` with a single `reservations` table)
 
 ---
@@ -23,7 +23,7 @@ weproject/
 ├── reserve.php             # Bootstrap reservation form + JS live summary + PHP MySQL INSERT
 ├── admin.php               # Admin reservations view (Bootstrap table + Confirm/Cancel/Delete)
 ├── config/
-│   └── db.php              # Simple MySQLi database connection + HTML escaping helper e()
+│   └── db.php              # Simple procedural MySQLi database connection
 ├── includes/
 │   ├── header.php          # Shared <head>, CDNs, Bootstrap Navbar, active page highlight
 │   └── footer.php          # Shared semantic footer + Bootstrap JS + main.js
@@ -63,4 +63,4 @@ weproject/
 - [x] Interactive navigation highlighting the current page (PHP + JavaScript)
 - [x] Bootstrap 5 for navbar, modals, tables, and reservation form components
 - [x] Tailwind CSS utility classes for menu-card styling and hover effects (`preflight: false`)
-- [x] Minimal, secure PHP + MySQL backend (`reserve.php` INSERT + `admin.php` SELECT/UPDATE/DELETE using prepared statements)
+- [x] Simple, beginner-friendly PHP + MySQL backend (`reserve.php` INSERT + `admin.php` SELECT/UPDATE/DELETE using `mysqli_query`, `mysqli_real_escape_string`, and `htmlspecialchars`)

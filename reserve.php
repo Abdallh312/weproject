@@ -1,10 +1,7 @@
 <?php
 /**
- * reserve.php — Seat Reservation Form (Bootstrap + Simple PHP & MySQL)
- * ---------------------------------------------------------------------------
- * Handles both GET (displaying the form) and POST (saving to MySQL).
- * Uses a single prepared INSERT statement — minimal, secure, and easy to explain.
- * ---------------------------------------------------------------------------
+ * reserve.php — Seat Reservation Form (Simple Procedural PHP + MySQLi)
+ * Handles GET (showing the form) and POST (validating and saving to MySQL).
  */
 
 require_once 'config/db.php';
@@ -18,10 +15,10 @@ $allowedThemes = [
     'Nordic Harvest'
 ];
 
-// Pre-select a theme if passed via URL (e.g., reserve.php?theme=Nordic+Harvest)
-$selectedTheme = $_GET['theme'] ?? 'Midnight Monochrome';
-if (!in_array($selectedTheme, $allowedThemes, true)) {
-    $selectedTheme = 'Midnight Monochrome';
+// Pre-select a theme if passed in the URL (e.g., reserve.php?theme=Nordic+Harvest)
+$selectedTheme = 'Midnight Monochrome';
+if (isset($_GET['theme']) && in_array($_GET['theme'], $allowedThemes)) {
+    $selectedTheme = $_GET['theme'];
 }
 
 $guestName = '';
@@ -32,10 +29,10 @@ $dietaryNotes = '';
 
 $errors = [];
 $bookingSuccess = false;
-$bookingId = null;
+$bookingId = 0;
 
 // Handle form submission
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $guestName = trim($_POST['guest_name'] ?? '');
     $guestEmail = trim($_POST['guest_email'] ?? '');
     $guestPhone = trim($_POST['guest_phone'] ?? '');
@@ -44,44 +41,41 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $dietaryNotes = trim($_POST['dietary_notes'] ?? '');
 
     // Basic server-side validation
-    if ($guestName === '' || strlen($guestName) < 2) {
+    if (strlen($guestName) < 2) {
         $errors[] = 'Please enter your full name.';
     }
     if (!filter_var($guestEmail, FILTER_VALIDATE_EMAIL)) {
         $errors[] = 'Please enter a valid email address.';
     }
-    if ($guestPhone === '' || strlen($guestPhone) < 6) {
+    if (strlen($guestPhone) < 6) {
         $errors[] = 'Please enter a valid contact phone number.';
     }
-    if (!in_array($selectedTheme, $allowedThemes, true)) {
+    if (!in_array($selectedTheme, $allowedThemes)) {
         $errors[] = 'Please choose a valid dinner theme.';
     }
     if ($seats < 1 || $seats > 8) {
         $errors[] = 'Seats per booking must be between 1 and 8.';
     }
-
-    if ($db_error !== null) {
+    if ($db_error != '') {
         $errors[] = 'MySQL is not connected yet. Start MySQL in XAMPP and import database/schema.sql.';
     }
 
-    // Insert reservation into MySQL using a prepared statement
-    if (empty($errors)) {
-        $stmt = $conn->prepare(
-            "INSERT INTO reservations (guest_name, guest_email, guest_phone, dinner_theme, seats, dietary_notes, status)
-             VALUES (?, ?, ?, ?, ?, ?, 'Pending')"
-        );
+    // Save reservation into MySQL
+    if (count($errors) == 0) {
+        $safeName  = mysqli_real_escape_string($conn, $guestName);
+        $safeEmail = mysqli_real_escape_string($conn, $guestEmail);
+        $safePhone = mysqli_real_escape_string($conn, $guestPhone);
+        $safeTheme = mysqli_real_escape_string($conn, $selectedTheme);
+        $safeNotes = mysqli_real_escape_string($conn, $dietaryNotes);
 
-        if ($stmt) {
-            $stmt->bind_param('ssssis', $guestName, $guestEmail, $guestPhone, $selectedTheme, $seats, $dietaryNotes);
-            if ($stmt->execute()) {
-                $bookingSuccess = true;
-                $bookingId = $stmt->insert_id;
-            } else {
-                $errors[] = 'Could not save your reservation. Please try again.';
-            }
-            $stmt->close();
+        $sql = "INSERT INTO reservations (guest_name, guest_email, guest_phone, dinner_theme, seats, dietary_notes, status)
+                VALUES ('$safeName', '$safeEmail', '$safePhone', '$safeTheme', $seats, '$safeNotes', 'Pending')";
+
+        if (mysqli_query($conn, $sql)) {
+            $bookingSuccess = true;
+            $bookingId = mysqli_insert_id($conn);
         } else {
-            $errors[] = 'Database query preparation failed.';
+            $errors[] = 'Could not save your reservation. Please try again.';
         }
     }
 }
@@ -105,10 +99,10 @@ include 'includes/header.php';
 <section class="py-5 bg-neutral-50">
   <div class="container">
 
-    <?php if ($db_error !== null): ?>
+    <?php if ($db_error != ''): ?>
       <div class="alert border-2 border-black bg-white rounded-0 mb-4" role="alert">
         <i class="bi bi-exclamation-triangle me-2"></i>
-        <strong>Database Setup Notice:</strong> <?= e($db_error) ?>.
+        <strong>Database Setup Notice:</strong> <?= htmlspecialchars($db_error) ?>.
         Please start Apache &amp; MySQL in XAMPP and import <code>database/schema.sql</code> in phpMyAdmin.
       </div>
     <?php endif; ?>
@@ -125,18 +119,18 @@ include 'includes/header.php';
           </div>
           <div class="text-end">
             <span class="text-xs text-secondary uppercase d-block">Booking Ref</span>
-            <span class="fs-4 font-serif fw-bold">#NT-<?= str_pad((string)$bookingId, 4, '0', STR_PAD_LEFT) ?></span>
+            <span class="fs-4 font-serif fw-bold">#NT-<?= str_pad($bookingId, 4, '0', STR_PAD_LEFT) ?></span>
           </div>
         </div>
 
         <div class="row g-3 mb-4 small">
           <div class="col-sm-6">
             <div class="text-secondary text-uppercase">Guest Name</div>
-            <div class="fw-bold fs-6"><?= e($guestName) ?></div>
+            <div class="fw-bold fs-6"><?= htmlspecialchars($guestName) ?></div>
           </div>
           <div class="col-sm-6">
             <div class="text-secondary text-uppercase">Dinner Theme</div>
-            <div class="fw-bold fs-6"><?= e($selectedTheme) ?></div>
+            <div class="fw-bold fs-6"><?= htmlspecialchars($selectedTheme) ?></div>
           </div>
           <div class="col-sm-6">
             <div class="text-secondary text-uppercase">Reserved Seats</div>
@@ -146,10 +140,10 @@ include 'includes/header.php';
             <div class="text-secondary text-uppercase">Current Status</div>
             <div><span class="badge rounded-0 badge-bw-pending px-2 py-1">Pending Host Confirmation</span></div>
           </div>
-          <?php if ($dietaryNotes !== ''): ?>
+          <?php if ($dietaryNotes != ''): ?>
             <div class="col-12">
               <div class="text-secondary text-uppercase">Dietary Notes</div>
-              <div class="fw-semibold"><?= e($dietaryNotes) ?></div>
+              <div class="fw-semibold"><?= htmlspecialchars($dietaryNotes) ?></div>
             </div>
           <?php endif; ?>
         </div>
@@ -174,7 +168,7 @@ include 'includes/header.php';
           <div class="fw-bold mb-1"><i class="bi bi-exclamation-circle me-1"></i> Please check your input:</div>
           <ul class="mb-0 small">
             <?php foreach ($errors as $err): ?>
-              <li><?= e($err) ?></li>
+              <li><?= htmlspecialchars($err) ?></li>
             <?php endforeach; ?>
           </ul>
         </div>
@@ -200,7 +194,7 @@ include 'includes/header.php';
                     class="form-control bw-input"
                     id="guest_name"
                     name="guest_name"
-                    value="<?= e($guestName) ?>"
+                    value="<?= htmlspecialchars($guestName) ?>"
                     placeholder="e.g., Salma Tarek"
                     required
                     minlength="2"
@@ -221,7 +215,7 @@ include 'includes/header.php';
                       class="form-control bw-input"
                       id="guest_email"
                       name="guest_email"
-                      value="<?= e($guestEmail) ?>"
+                      value="<?= htmlspecialchars($guestEmail) ?>"
                       placeholder="name@example.com"
                       required
                     >
@@ -240,7 +234,7 @@ include 'includes/header.php';
                       class="form-control bw-input"
                       id="guest_phone"
                       name="guest_phone"
-                      value="<?= e($guestPhone) ?>"
+                      value="<?= htmlspecialchars($guestPhone) ?>"
                       placeholder="01012345678"
                       required
                       minlength="6"
@@ -255,8 +249,8 @@ include 'includes/header.php';
                   <label for="dinner_theme" class="form-label fw-semibold small text-uppercase">Themed Dinner Menu *</label>
                   <select class="form-select bw-input" id="dinner_theme" name="dinner_theme" required>
                     <?php foreach ($allowedThemes as $themeOption): ?>
-                      <option value="<?= e($themeOption) ?>" <?= $selectedTheme === $themeOption ? 'selected' : '' ?>>
-                        <?= e($themeOption) ?>
+                      <option value="<?= htmlspecialchars($themeOption) ?>" <?= $selectedTheme == $themeOption ? 'selected' : '' ?>>
+                        <?= htmlspecialchars($themeOption) ?>
                       </option>
                     <?php endforeach; ?>
                   </select>
@@ -285,7 +279,7 @@ include 'includes/header.php';
                   name="dietary_notes"
                   rows="2"
                   placeholder="Allergies, vegetarian preferences, or seating request..."
-                ><?= e($dietaryNotes) ?></textarea>
+                                ><?= htmlspecialchars($dietaryNotes) ?></textarea>
               </div>
 
               <button type="submit" class="btn btn-bw-solid w-100 py-3">
@@ -311,7 +305,7 @@ include 'includes/header.php';
             </div>
             <div class="d-flex justify-content-between py-2 border-bottom border-secondary small">
               <span class="text-neutral-300">Selected Theme</span>
-              <span id="summaryTheme" class="fw-bold"><?= e($selectedTheme) ?></span>
+              <span id="summaryTheme" class="fw-bold"><?= htmlspecialchars($selectedTheme) ?></span>
             </div>
             <div class="d-flex justify-content-between py-2 border-bottom border-secondary small">
               <span class="text-neutral-300">Seats Requested</span>

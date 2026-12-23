@@ -1,13 +1,7 @@
 <?php
 /**
- * admin.php — Admin View for Managing Reservations (Simple PHP + MySQL CRUD)
- * ---------------------------------------------------------------------------
- * Displays all reservations stored in MySQL and lets the organizer:
- * - Confirm a reservation (UPDATE status = 'Confirmed')
- * - Cancel a reservation  (UPDATE status = 'Cancelled')
- * - Delete a reservation  (DELETE FROM reservations)
- * - Search & filter rows live via JavaScript
- * ---------------------------------------------------------------------------
+ * admin.php — Admin Reservations Page (Simple Procedural PHP + MySQLi)
+ * Displays all bookings and lets the host Confirm, Cancel, or Delete rows.
  */
 
 require_once 'config/db.php';
@@ -17,29 +11,21 @@ $currentPage = 'admin';
 
 $feedbackMsg = '';
 
-// Handle simple POST actions (Confirm, Cancel, Delete)
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db_error === null) {
+// Handle Confirm, Cancel, or Delete button clicks (POST forms)
+if ($_SERVER['REQUEST_METHOD'] == 'POST' && $db_error == '') {
     $action = $_POST['action'] ?? '';
-    $reservationId = (int)($_POST['id'] ?? 0);
+    $id = (int)($_POST['id'] ?? 0);
 
-    if ($reservationId > 0) {
-        if ($action === 'confirm' || $action === 'cancel') {
-            $newStatus = $action === 'confirm' ? 'Confirmed' : 'Cancelled';
-            $stmt = $conn->prepare("UPDATE reservations SET status = ? WHERE id = ?");
-            if ($stmt) {
-                $stmt->bind_param('si', $newStatus, $reservationId);
-                $stmt->execute();
-                $stmt->close();
-                $feedbackMsg = 'Reservation #NT-' . str_pad((string)$reservationId, 4, '0', STR_PAD_LEFT) . ' updated to ' . $newStatus . '.';
-            }
-        } elseif ($action === 'delete') {
-            $stmt = $conn->prepare("DELETE FROM reservations WHERE id = ?");
-            if ($stmt) {
-                $stmt->bind_param('i', $reservationId);
-                $stmt->execute();
-                $stmt->close();
-                $feedbackMsg = 'Reservation #NT-' . str_pad((string)$reservationId, 4, '0', STR_PAD_LEFT) . ' was deleted.';
-            }
+    if ($id > 0) {
+        if ($action == 'confirm') {
+            mysqli_query($conn, "UPDATE reservations SET status = 'Confirmed' WHERE id = $id");
+            $feedbackMsg = 'Reservation #NT-' . str_pad($id, 4, '0', STR_PAD_LEFT) . ' updated to Confirmed.';
+        } elseif ($action == 'cancel') {
+            mysqli_query($conn, "UPDATE reservations SET status = 'Cancelled' WHERE id = $id");
+            $feedbackMsg = 'Reservation #NT-' . str_pad($id, 4, '0', STR_PAD_LEFT) . ' updated to Cancelled.';
+        } elseif ($action == 'delete') {
+            mysqli_query($conn, "DELETE FROM reservations WHERE id = $id");
+            $feedbackMsg = 'Reservation #NT-' . str_pad($id, 4, '0', STR_PAD_LEFT) . ' was deleted.';
         }
     }
 }
@@ -50,17 +36,20 @@ $totalSeats = 0;
 $confirmedCount = 0;
 $pendingCount = 0;
 
-if ($db_error === null) {
-    $result = $conn->query("SELECT * FROM reservations ORDER BY created_at DESC, id DESC");
+if ($db_error == '') {
+    $sql = "SELECT * FROM reservations ORDER BY created_at DESC, id DESC";
+    $result = mysqli_query($conn, $sql);
+
     if ($result) {
-        while ($row = $result->fetch_assoc()) {
+        while ($row = mysqli_fetch_assoc($result)) {
             $reservations[] = $row;
-            if ($row['status'] !== 'Cancelled') {
+
+            if ($row['status'] != 'Cancelled') {
                 $totalSeats += (int)$row['seats'];
             }
-            if ($row['status'] === 'Confirmed') {
+            if ($row['status'] == 'Confirmed') {
                 $confirmedCount++;
-            } elseif ($row['status'] === 'Pending') {
+            } elseif ($row['status'] == 'Pending') {
                 $pendingCount++;
             }
         }
@@ -93,17 +82,17 @@ include 'includes/header.php';
 <section class="py-5 bg-neutral-50">
   <div class="container">
 
-    <?php if ($db_error !== null): ?>
+    <?php if ($db_error != ''): ?>
       <div class="alert border-2 border-black bg-white rounded-0 mb-4" role="alert">
         <i class="bi bi-exclamation-triangle me-2"></i>
-        <strong>Database Not Connected:</strong> <?= e($db_error) ?>.
+        <strong>Database Not Connected:</strong> <?= htmlspecialchars($db_error) ?>.
         Start MySQL in XAMPP and import <code>database/schema.sql</code> to manage live reservations.
       </div>
     <?php endif; ?>
 
-    <?php if ($feedbackMsg !== ''): ?>
+    <?php if ($feedbackMsg != ''): ?>
       <div class="alert border-2 border-black bg-black text-white rounded-0 mb-4 d-flex justify-content-between align-items-center" role="alert">
-        <span><i class="bi bi-check2-circle me-2"></i> <?= e($feedbackMsg) ?></span>
+        <span><i class="bi bi-check2-circle me-2"></i> <?= htmlspecialchars($feedbackMsg) ?></span>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
       </div>
     <?php endif; ?>
@@ -204,27 +193,27 @@ include 'includes/header.php';
                       $statusClass = 'badge-bw-cancelled';
                   }
                 ?>
-                <tr class="reservation-row" data-status="<?= e($row['status']) ?>">
+                <tr class="reservation-row" data-status="<?= htmlspecialchars($row['status']) ?>">
                   <td class="px-3 fw-bold small">
-                    #NT-<?= str_pad((string)$row['id'], 4, '0', STR_PAD_LEFT) ?>
+                    #NT-<?= str_pad($row['id'], 4, '0', STR_PAD_LEFT) ?>
                   </td>
                   <td class="px-3">
-                    <div class="fw-bold"><?= e($row['guest_name']) ?></div>
+                    <div class="fw-bold"><?= htmlspecialchars($row['guest_name']) ?></div>
                     <div class="small text-secondary">
-                      <i class="bi bi-envelope me-1"></i><?= e($row['guest_email']) ?>
+                      <i class="bi bi-envelope me-1"></i><?= htmlspecialchars($row['guest_email']) ?>
                     </div>
                     <div class="small text-secondary">
-                      <i class="bi bi-telephone me-1"></i><?= e($row['guest_phone']) ?>
+                      <i class="bi bi-telephone me-1"></i><?= htmlspecialchars($row['guest_phone']) ?>
                     </div>
                   </td>
-                  <td class="px-3 fw-semibold small"><?= e($row['dinner_theme']) ?></td>
+                  <td class="px-3 fw-semibold small"><?= htmlspecialchars($row['dinner_theme']) ?></td>
                   <td class="px-3 text-center fw-bold"><?= (int)$row['seats'] ?></td>
                   <td class="px-3 small text-secondary">
-                    <?= $row['dietary_notes'] !== '' ? e($row['dietary_notes']) : '—' ?>
+                    <?= $row['dietary_notes'] != '' ? htmlspecialchars($row['dietary_notes']) : '—' ?>
                   </td>
                   <td class="px-3">
                     <span class="badge rounded-0 px-2 py-1 <?= $statusClass ?>">
-                      <?= e($row['status']) ?>
+                      <?= htmlspecialchars($row['status']) ?>
                     </span>
                   </td>
                   <td class="px-3 text-end">
