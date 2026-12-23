@@ -42,8 +42,8 @@
     </div>
   </footer>
 
-  <!-- Bootstrap 5 JS Bundle (for navbar collapse, modals, and form components) -->
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Bootstrap 5 JS Bundle (Local offline copy for navbar collapse & modals) -->
+  <script src="assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
 
   <!-- Custom Interactive JavaScript -->
   <script src="assets/js/main.js"></script>

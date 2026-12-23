@@ -216,4 +216,9 @@ body {
   font-weight: 600;
 }
 
+/* Ensure 4-sided .border-2 cards render solid borders when Tailwind preflight is off */
+.border-2:not(.border-top):not(.border-bottom):not(.border-start):not(.border-end) {
+  border-style: solid;
+}
+
 

@@ -1,6 +1,6 @@
 <?php
 /**
- * admin.php — Admin Reservations Page (Simple Procedural PHP + MySQLi)
+ * admin.php — Admin Reservations Page (Beginner Procedural PHP + MySQLi)
  * Displays all bookings and lets the host Confirm, Cancel, or Delete rows.
  */
 
@@ -13,8 +13,15 @@ $feedbackMsg = '';
 
 // Handle Confirm, Cancel, or Delete button clicks (POST forms)
 if ($_SERVER['REQUEST_METHOD'] == 'POST' && $db_error == '') {
-    $action = $_POST['action'] ?? '';
-    $id = (int)($_POST['id'] ?? 0);
+    $action = '';
+    if (isset($_POST['action'])) {
+        $action = $_POST['action'];
+    }
+
+    $id = 0;
+    if (isset($_POST['id'])) {
+        $id = (int)$_POST['id'];
+    }
 
     if ($id > 0) {
         if ($action == 'confirm') {
@@ -82,20 +89,20 @@ include 'includes/header.php';
 <section class="py-5 bg-neutral-50">
   <div class="container">
 
-    <?php if ($db_error != ''): ?>
+    <?php if ($db_error != '') { ?>
       <div class="alert border-2 border-black bg-white rounded-0 mb-4" role="alert">
         <i class="bi bi-exclamation-triangle me-2"></i>
-        <strong>Database Not Connected:</strong> <?= htmlspecialchars($db_error) ?>.
+        <strong>Database Not Connected:</strong> <?php echo htmlspecialchars($db_error); ?>.
         Start MySQL in XAMPP and import <code>database/schema.sql</code> to manage live reservations.
       </div>
-    <?php endif; ?>
+    <?php } ?>
 
-    <?php if ($feedbackMsg != ''): ?>
+    <?php if ($feedbackMsg != '') { ?>
       <div class="alert border-2 border-black bg-black text-white rounded-0 mb-4 d-flex justify-content-between align-items-center" role="alert">
-        <span><i class="bi bi-check2-circle me-2"></i> <?= htmlspecialchars($feedbackMsg) ?></span>
+        <span><i class="bi bi-check2-circle me-2"></i> <?php echo htmlspecialchars($feedbackMsg); ?></span>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
       </div>
-    <?php endif; ?>
+    <?php } ?>
 
     <!-- KPI Summary Row (Tailwind Utility Cards) -->
     <div class="row g-3 mb-4">
@@ -104,7 +111,7 @@ include 'includes/header.php';
           <div class="text-xs uppercase tracking-wider text-secondary fw-bold">
             <i class="bi bi-list-ul me-1"></i> Bookings
           </div>
-          <div class="fs-2 font-serif fw-bold mt-1"><?= count($reservations) ?></div>
+          <div class="fs-2 font-serif fw-bold mt-1"><?php echo count($reservations); ?></div>
         </div>
       </div>
       <div class="col-6 col-lg-3">
@@ -112,7 +119,7 @@ include 'includes/header.php';
           <div class="text-xs uppercase tracking-wider text-secondary fw-bold">
             <i class="bi bi-people me-1"></i> Active Seats
           </div>
-          <div class="fs-2 font-serif fw-bold mt-1"><?= (int)$totalSeats ?></div>
+          <div class="fs-2 font-serif fw-bold mt-1"><?php echo (int)$totalSeats; ?></div>
         </div>
       </div>
       <div class="col-6 col-lg-3">
@@ -120,7 +127,7 @@ include 'includes/header.php';
           <div class="text-xs uppercase tracking-wider text-neutral-300 fw-bold">
             <i class="bi bi-check2-square me-1"></i> Confirmed
           </div>
-          <div class="fs-2 font-serif fw-bold mt-1"><?= (int)$confirmedCount ?></div>
+          <div class="fs-2 font-serif fw-bold mt-1"><?php echo (int)$confirmedCount; ?></div>
         </div>
       </div>
       <div class="col-6 col-lg-3">
@@ -128,7 +135,7 @@ include 'includes/header.php';
           <div class="text-xs uppercase tracking-wider text-secondary fw-bold">
             <i class="bi bi-hourglass-split me-1"></i> Pending
           </div>
-          <div class="fs-2 font-serif fw-bold mt-1"><?= (int)$pendingCount ?></div>
+          <div class="fs-2 font-serif fw-bold mt-1"><?php echo (int)$pendingCount; ?></div>
         </div>
       </div>
     </div>
@@ -176,67 +183,72 @@ include 'includes/header.php';
             </tr>
           </thead>
           <tbody>
-            <?php if (empty($reservations)): ?>
+            <?php if (count($reservations) == 0) { ?>
               <tr>
                 <td colspan="7" class="text-center py-5 text-secondary">
                   <i class="bi bi-inbox fs-3 d-block mb-2"></i>
                   No reservations found yet. <a href="reserve.php" class="text-black fw-bold">Create the first booking</a>.
                 </td>
               </tr>
-            <?php else: ?>
-              <?php foreach ($reservations as $row): ?>
-                <?php
+            <?php } else { ?>
+              <?php foreach ($reservations as $row) {
                   $statusClass = 'badge-bw-pending';
-                  if ($row['status'] === 'Confirmed') {
+                  if ($row['status'] == 'Confirmed') {
                       $statusClass = 'badge-bw-confirmed';
-                  } elseif ($row['status'] === 'Cancelled') {
+                  } elseif ($row['status'] == 'Cancelled') {
                       $statusClass = 'badge-bw-cancelled';
                   }
-                ?>
-                <tr class="reservation-row" data-status="<?= htmlspecialchars($row['status']) ?>">
+              ?>
+                <tr class="reservation-row" data-status="<?php echo htmlspecialchars($row['status']); ?>">
                   <td class="px-3 fw-bold small">
-                    #NT-<?= str_pad($row['id'], 4, '0', STR_PAD_LEFT) ?>
+                    #NT-<?php echo str_pad($row['id'], 4, '0', STR_PAD_LEFT); ?>
                   </td>
                   <td class="px-3">
-                    <div class="fw-bold"><?= htmlspecialchars($row['guest_name']) ?></div>
+                    <div class="fw-bold"><?php echo htmlspecialchars($row['guest_name']); ?></div>
                     <div class="small text-secondary">
-                      <i class="bi bi-envelope me-1"></i><?= htmlspecialchars($row['guest_email']) ?>
+                      <i class="bi bi-envelope me-1"></i><?php echo htmlspecialchars($row['guest_email']); ?>
                     </div>
                     <div class="small text-secondary">
-                      <i class="bi bi-telephone me-1"></i><?= htmlspecialchars($row['guest_phone']) ?>
+                      <i class="bi bi-telephone me-1"></i><?php echo htmlspecialchars($row['guest_phone']); ?>
                     </div>
                   </td>
-                  <td class="px-3 fw-semibold small"><?= htmlspecialchars($row['dinner_theme']) ?></td>
-                  <td class="px-3 text-center fw-bold"><?= (int)$row['seats'] ?></td>
+                  <td class="px-3 fw-semibold small"><?php echo htmlspecialchars($row['dinner_theme']); ?></td>
+                  <td class="px-3 text-center fw-bold"><?php echo (int)$row['seats']; ?></td>
                   <td class="px-3 small text-secondary">
-                    <?= $row['dietary_notes'] != '' ? htmlspecialchars($row['dietary_notes']) : '—' ?>
+                    <?php
+                    if ($row['dietary_notes'] != '') {
+                        echo htmlspecialchars($row['dietary_notes']);
+                    } else {
+                        echo '—';
+                    }
+                    ?>
                   </td>
                   <td class="px-3">
-                    <span class="badge rounded-0 px-2 py-1 <?= $statusClass ?>">
-                      <?= htmlspecialchars($row['status']) ?>
+                    <span class="badge rounded-0 px-2 py-1 <?php echo $statusClass; ?>">
+                      <?php echo htmlspecialchars($row['status']); ?>
                     </span>
                   </td>
                   <td class="px-3 text-end">
                     <div class="d-inline-flex gap-1">
-                      <?php if ($row['status'] !== 'Confirmed'): ?>
+                      <?php if ($row['status'] != 'Confirmed') { ?>
                         <form method="POST" action="admin.php" class="d-inline">
-                          <input type="hidden" name="id" value="<?= (int)$row['id'] ?>">
+                          <input type="hidden" name="id" value="<?php echo (int)$row['id']; ?>">
                           <input type="hidden" name="action" value="confirm">
                           <button type="submit" class="btn btn-bw-solid btn-sm" title="Confirm reservation">
                             <i class="bi bi-check-lg"></i>
                           </button>
                         </form>
-                      <?php endif; ?>
+                      <?php } ?>
 
-                      <?php if ($row['status'] !== 'Cancelled'): ?>
+                      <?php if ($row['status'] != 'Cancelled') { ?>
                         <form method="POST" action="admin.php" class="d-inline">
-                          <input type="hidden" name="id" value="<?= (int)$row['id'] ?>">
+                          <input type="hidden" name="id" value="<?php echo (int)$row['id']; ?>">
                           <input type="hidden" name="action" value="cancel">
                           <button type="submit" class="btn btn-bw-outline btn-sm" title="Cancel reservation">
                             <i class="bi bi-x-lg"></i>
                           </button>
                         </form>
-                      <?php endif; ?>
+                      <?php } ?>
 
                       <form
                         method="POST"
@@ -244,7 +256,7 @@ include 'includes/header.php';
                         class="d-inline"
                         onsubmit="return confirm('Delete this reservation permanently?');"
                       >
-                        <input type="hidden" name="id" value="<?= (int)$row['id'] ?>">
+                        <input type="hidden" name="id" value="<?php echo (int)$row['id']; ?>">
                         <input type="hidden" name="action" value="delete">
                         <button type="submit" class="btn btn-bw-outline btn-sm" title="Delete reservation">
                           <i class="bi bi-trash"></i>
@@ -253,8 +265,8 @@ include 'includes/header.php';
                     </div>
                   </td>
                 </tr>
-              <?php endforeach; ?>
-            <?php endif; ?>
+              <?php } ?>
+            <?php } ?>
           </tbody>
         </table>
       </div>

@@ -1,6 +1,6 @@
 <?php
 /**
- * reserve.php — Seat Reservation Form (Simple Procedural PHP + MySQLi)
+ * reserve.php — Seat Reservation Form (Beginner Procedural PHP + MySQLi)
  * Handles GET (showing the form) and POST (validating and saving to MySQL).
  */
 
@@ -15,7 +15,7 @@ $allowedThemes = [
     'Nordic Harvest'
 ];
 
-// Pre-select a theme if passed in the URL (e.g., reserve.php?theme=Nordic+Harvest)
+// Check if a theme was sent in the URL (example: reserve.php?theme=Nordic+Harvest)
 $selectedTheme = 'Midnight Monochrome';
 if (isset($_GET['theme']) && in_array($_GET['theme'], $allowedThemes)) {
     $selectedTheme = $_GET['theme'];
@@ -31,16 +31,28 @@ $errors = [];
 $bookingSuccess = false;
 $bookingId = 0;
 
-// Handle form submission
+// When the user submits the form
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-    $guestName = trim($_POST['guest_name'] ?? '');
-    $guestEmail = trim($_POST['guest_email'] ?? '');
-    $guestPhone = trim($_POST['guest_phone'] ?? '');
-    $selectedTheme = trim($_POST['dinner_theme'] ?? 'Midnight Monochrome');
-    $seats = (int)($_POST['seats'] ?? 2);
-    $dietaryNotes = trim($_POST['dietary_notes'] ?? '');
+    if (isset($_POST['guest_name'])) {
+        $guestName = trim($_POST['guest_name']);
+    }
+    if (isset($_POST['guest_email'])) {
+        $guestEmail = trim($_POST['guest_email']);
+    }
+    if (isset($_POST['guest_phone'])) {
+        $guestPhone = trim($_POST['guest_phone']);
+    }
+    if (isset($_POST['dinner_theme'])) {
+        $selectedTheme = trim($_POST['dinner_theme']);
+    }
+    if (isset($_POST['seats'])) {
+        $seats = (int)$_POST['seats'];
+    }
+    if (isset($_POST['dietary_notes'])) {
+        $dietaryNotes = trim($_POST['dietary_notes']);
+    }
 
-    // Basic server-side validation
+    // Simple server-side validation
     if (strlen($guestName) < 2) {
         $errors[] = 'Please enter your full name.';
     }
@@ -60,7 +72,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $errors[] = 'MySQL is not connected yet. Start MySQL in XAMPP and import database/schema.sql.';
     }
 
-    // Save reservation into MySQL
+    // Save reservation into MySQL if there are no errors
     if (count($errors) == 0) {
         $safeName  = mysqli_real_escape_string($conn, $guestName);
         $safeEmail = mysqli_real_escape_string($conn, $guestEmail);
@@ -99,15 +111,15 @@ include 'includes/header.php';
 <section class="py-5 bg-neutral-50">
   <div class="container">
 
-    <?php if ($db_error != ''): ?>
+    <?php if ($db_error != '') { ?>
       <div class="alert border-2 border-black bg-white rounded-0 mb-4" role="alert">
         <i class="bi bi-exclamation-triangle me-2"></i>
-        <strong>Database Setup Notice:</strong> <?= htmlspecialchars($db_error) ?>.
+        <strong>Database Setup Notice:</strong> <?php echo htmlspecialchars($db_error); ?>.
         Please start Apache &amp; MySQL in XAMPP and import <code>database/schema.sql</code> in phpMyAdmin.
       </div>
-    <?php endif; ?>
+    <?php } ?>
 
-    <?php if ($bookingSuccess): ?>
+    <?php if ($bookingSuccess) { ?>
       <!-- Monochrome Confirmation Ticket -->
       <div class="bw-shadow-box bg-white p-4 p-md-5 mx-auto" style="max-width: 680px;">
         <div class="d-flex justify-content-between align-items-center border-bottom border-2 border-black pb-3 mb-4">
@@ -119,33 +131,33 @@ include 'includes/header.php';
           </div>
           <div class="text-end">
             <span class="text-xs text-secondary uppercase d-block">Booking Ref</span>
-            <span class="fs-4 font-serif fw-bold">#NT-<?= str_pad($bookingId, 4, '0', STR_PAD_LEFT) ?></span>
+            <span class="fs-4 font-serif fw-bold">#NT-<?php echo str_pad($bookingId, 4, '0', STR_PAD_LEFT); ?></span>
           </div>
         </div>
 
         <div class="row g-3 mb-4 small">
           <div class="col-sm-6">
             <div class="text-secondary text-uppercase">Guest Name</div>
-            <div class="fw-bold fs-6"><?= htmlspecialchars($guestName) ?></div>
+            <div class="fw-bold fs-6"><?php echo htmlspecialchars($guestName); ?></div>
           </div>
           <div class="col-sm-6">
             <div class="text-secondary text-uppercase">Dinner Theme</div>
-            <div class="fw-bold fs-6"><?= htmlspecialchars($selectedTheme) ?></div>
+            <div class="fw-bold fs-6"><?php echo htmlspecialchars($selectedTheme); ?></div>
           </div>
           <div class="col-sm-6">
             <div class="text-secondary text-uppercase">Reserved Seats</div>
-            <div class="fw-bold fs-6"><?= (int)$seats ?> Seat(s)</div>
+            <div class="fw-bold fs-6"><?php echo (int)$seats; ?> Seat(s)</div>
           </div>
           <div class="col-sm-6">
             <div class="text-secondary text-uppercase">Current Status</div>
             <div><span class="badge rounded-0 badge-bw-pending px-2 py-1">Pending Host Confirmation</span></div>
           </div>
-          <?php if ($dietaryNotes != ''): ?>
+          <?php if ($dietaryNotes != '') { ?>
             <div class="col-12">
               <div class="text-secondary text-uppercase">Dietary Notes</div>
-              <div class="fw-semibold"><?= htmlspecialchars($dietaryNotes) ?></div>
+              <div class="fw-semibold"><?php echo htmlspecialchars($dietaryNotes); ?></div>
             </div>
-          <?php endif; ?>
+          <?php } ?>
         </div>
 
         <div class="d-flex flex-wrap gap-2 pt-3 border-top border-dark no-print">
@@ -161,18 +173,18 @@ include 'includes/header.php';
         </div>
       </div>
 
-    <?php else: ?>
+    <?php } else { ?>
 
-      <?php if (!empty($errors)): ?>
+      <?php if (count($errors) > 0) { ?>
         <div class="alert border-2 border-black bg-black text-white rounded-0 mb-4" role="alert">
           <div class="fw-bold mb-1"><i class="bi bi-exclamation-circle me-1"></i> Please check your input:</div>
           <ul class="mb-0 small">
-            <?php foreach ($errors as $err): ?>
-              <li><?= htmlspecialchars($err) ?></li>
-            <?php endforeach; ?>
+            <?php foreach ($errors as $err) { ?>
+              <li><?php echo htmlspecialchars($err); ?></li>
+            <?php } ?>
           </ul>
         </div>
-      <?php endif; ?>
+      <?php } ?>
 
       <div class="row g-4 align-items-start">
         <!-- Left Column: Bootstrap Reservation Form -->
@@ -194,7 +206,7 @@ include 'includes/header.php';
                     class="form-control bw-input"
                     id="guest_name"
                     name="guest_name"
-                    value="<?= htmlspecialchars($guestName) ?>"
+                    value="<?php echo htmlspecialchars($guestName); ?>"
                     placeholder="e.g., Salma Tarek"
                     required
                     minlength="2"
@@ -215,7 +227,7 @@ include 'includes/header.php';
                       class="form-control bw-input"
                       id="guest_email"
                       name="guest_email"
-                      value="<?= htmlspecialchars($guestEmail) ?>"
+                      value="<?php echo htmlspecialchars($guestEmail); ?>"
                       placeholder="name@example.com"
                       required
                     >
@@ -234,7 +246,7 @@ include 'includes/header.php';
                       class="form-control bw-input"
                       id="guest_phone"
                       name="guest_phone"
-                      value="<?= htmlspecialchars($guestPhone) ?>"
+                      value="<?php echo htmlspecialchars($guestPhone); ?>"
                       placeholder="01012345678"
                       required
                       minlength="6"
@@ -248,11 +260,14 @@ include 'includes/header.php';
                 <div class="col-md-8">
                   <label for="dinner_theme" class="form-label fw-semibold small text-uppercase">Themed Dinner Menu *</label>
                   <select class="form-select bw-input" id="dinner_theme" name="dinner_theme" required>
-                    <?php foreach ($allowedThemes as $themeOption): ?>
-                      <option value="<?= htmlspecialchars($themeOption) ?>" <?= $selectedTheme == $themeOption ? 'selected' : '' ?>>
-                        <?= htmlspecialchars($themeOption) ?>
+                    <?php
+                    foreach ($allowedThemes as $themeOption) {
+                        $selectedAttr = ($selectedTheme == $themeOption) ? 'selected' : '';
+                    ?>
+                      <option value="<?php echo htmlspecialchars($themeOption); ?>" <?php echo $selectedAttr; ?>>
+                        <?php echo htmlspecialchars($themeOption); ?>
                       </option>
-                    <?php endforeach; ?>
+                    <?php } ?>
                   </select>
                 </div>
 
@@ -265,7 +280,7 @@ include 'includes/header.php';
                     name="seats"
                     min="1"
                     max="8"
-                    value="<?= (int)$seats ?>"
+                    value="<?php echo (int)$seats; ?>"
                     required
                   >
                 </div>
@@ -279,7 +294,7 @@ include 'includes/header.php';
                   name="dietary_notes"
                   rows="2"
                   placeholder="Allergies, vegetarian preferences, or seating request..."
-                                ><?= htmlspecialchars($dietaryNotes) ?></textarea>
+                ><?php echo htmlspecialchars($dietaryNotes); ?></textarea>
               </div>
 
               <button type="submit" class="btn btn-bw-solid w-100 py-3">
@@ -305,7 +320,7 @@ include 'includes/header.php';
             </div>
             <div class="d-flex justify-content-between py-2 border-bottom border-secondary small">
               <span class="text-neutral-300">Selected Theme</span>
-              <span id="summaryTheme" class="fw-bold"><?= htmlspecialchars($selectedTheme) ?></span>
+              <span id="summaryTheme" class="fw-bold"><?php echo htmlspecialchars($selectedTheme); ?></span>
             </div>
             <div class="d-flex justify-content-between py-2 border-bottom border-secondary small">
               <span class="text-neutral-300">Seats Requested</span>
@@ -324,7 +339,7 @@ include 'includes/header.php';
         </div>
       </div>
 
-    <?php endif; ?>
+    <?php } ?>
 
   </div>
 </section>
